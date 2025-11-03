@@ -1,0 +1,67 @@
+@startuml
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class Manufacturer {
+  +UUID id
+  +String name
+}
+
+class ModelYear {
+  +UUID id
+  +UUID makeId
+  +String modelName
+  +int year
+}
+
+class BodyStyle {
+  +UUID id
+  +String name
+}
+
+class ModelYearBodyStyle {
+  +UUID modelYearId
+  +UUID bodyStyleId
+}
+
+class SourceRecord {
+  +UUID id
+  +UUID modelYearId
+  +String source
+  +String sourceObjectId
+  +String rawMake
+  +String rawModel
+  +Integer rawYear
+  +String rawCategory
+  +String rowHash
+  +Instant importedAt
+}
+
+Manufacturer "1" -- "many" ModelYear : makeId
+ModelYear "1" -- "many" ModelYearBodyStyle
+BodyStyle "1" -- "many" ModelYearBodyStyle
+ModelYear "1" -- "many" SourceRecord
+
+note right of Manufacturer
+UNIQUE(name)
+end note
+
+note right of ModelYear
+UNIQUE(makeId, modelName, year)
+end note
+
+note right of BodyStyle
+UNIQUE(name)
+end note
+
+note right of ModelYearBodyStyle
+PRIMARY KEY(modelYearId, bodyStyleId)
+end note
+
+note right of SourceRecord
+FK -> ModelYear.id
+rowHash для идемпотентности
+sourceObjectId nullable
+end note
+@enduml
